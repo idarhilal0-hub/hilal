@@ -4,95 +4,1002 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>تعلم مع معلمك هلال | حفظ بايثون للأطفال</title>
-  <meta name="description" content="صفحة تحميل تطبيق تعلم مع معلمك هلال وبطاقات تفاعلية واختبار سريع لحفظ أهم أوامر بايثون للأطفال.">
+  <meta name="description" content="منصة تفاعلية للأطفال لحفظ أساسيات بايثون مع معلمك هلال.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f7ff;
+      --surface: #ffffff;
+      --surface-alt: #eef3fb;
+      --text: #172133;
+      --text-muted: #5c6b82;
+      --border: #d9e3f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #e0ebff;
+      --accent: #16a34a;
+      --accent-dark: #15803d;
+      --accent-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 12px 32px rgba(23, 33, 51, 0.08);
+      --radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a1020;
+      --surface: #121a2d;
+      --surface-alt: #1b2740;
+      --text: #f1f5f9;
+      --text-muted: #98a6be;
+      --border: #2a3a58;
+      --primary: #60a5fa;
+      --primary-dark: #93c5fd;
+      --primary-soft: rgba(96, 165, 250, 0.16);
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --code-bg: #050914;
+      --code-text: #e2e8f0;
+      --shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Cairo", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { font-size: 1.85rem; line-height: 1; }
+    .brand strong { display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.2; }
+    .brand small { color: var(--text-muted); font-size: 0.82rem; font-weight: 700; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      font-weight: 900;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+    .stars-pill { background: var(--amber-soft); color: var(--amber); }
+    .streak-pill { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    .hero {
+      background:
+        radial-gradient(circle at top left, var(--primary-soft), transparent 45%),
+        radial-gradient(circle at bottom right, var(--accent-soft), transparent 45%),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 42px 26px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 { font-size: clamp(2rem, 4.5vw, 2.85rem); font-weight: 900; margin-bottom: 10px; }
+    .subtitle { max-width: 640px; margin: 0 auto 24px; color: var(--text-muted); font-size: 1.06rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 22px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28); }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn-secondary { background: var(--surface); color: var(--primary-dark); border: 2px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .progress-info, .section-header, .quiz-head, .lab-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-title, .section-title { font-size: 1.4rem; font-weight: 900; }
+    .rank-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .progress-actions { display: flex; align-items: center; gap: 10px; }
+    .progress-count { font-weight: 800; color: var(--accent); }
+
+    .reset-btn {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #4ade80);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-hint, .section-sub { color: var(--text-muted); font-size: 0.96rem; margin-top: 8px; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .search-input {
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      min-width: 170px;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 18px; margin-top: 14px; }
+
+    .flip-card { perspective: 1100px; min-height: 260px; cursor: pointer; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .flip-card.memorized .card-face { border-color: var(--accent); }
+    .card-back { transform: rotateY(180deg); }
+
+    .cmd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cmd-name-wrap { display: flex; align-items: center; gap: 6px; }
+    .cmd-name { font-family: "Fira Code", monospace; font-size: 1.45rem; font-weight: 700; color: var(--primary-dark); direction: ltr; }
+    .speak-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface-alt); cursor: pointer; font-size: 0.85rem;
+    }
+    .tag { background: var(--surface-alt); color: var(--text-muted); font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+    .cmd-desc { font-size: 0.98rem; margin: 10px 0; }
+
+    .code-wrap { position: relative; margin-bottom: 8px; }
+    .cmd-example, .lab-editor, .lab-output, .quiz-code {
+      font-family: "Fira Code", monospace;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 12px;
+      direction: ltr;
+      text-align: left;
+    }
+    .cmd-example { font-size: 0.82rem; padding: 12px 10px 12px 54px; overflow-x: auto; line-height: 1.55; }
+
+    .tok-kw { color: #c084fc; font-weight: 700; }
+    .tok-fn { color: #60a5fa; font-weight: 700; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fbbf24; }
+
+    .copy-btn {
+      position: absolute; top: 7px; left: 7px; font-family: inherit; font-size: 0.75rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.16); color: #fff; border: none; padding: 3px 8px; border-radius: 8px; cursor: pointer;
+    }
+
+    .cmd-output {
+      font-family: "Fira Code", monospace; font-size: 0.8rem; background: var(--surface-alt);
+      padding: 8px 10px; border-radius: 10px; white-space: pre-wrap; direction: ltr; text-align: left; border: 1px dashed var(--border);
+    }
+
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .flip-hint { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+    .mark-btn {
+      font-family: inherit; font-size: 0.84rem; font-weight: 800; padding: 5px 11px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer;
+    }
+    .mark-btn.done { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* مختبر بايثون المصغّر */
+    .lab-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .preset-btn {
+      font-family: "Fira Code", "Cairo", sans-serif; font-size: 0.84rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .lab-editor {
+      width: 100%; min-height: 170px; padding: 14px; font-size: 0.9rem; line-height: 1.6;
+      border: 2px solid var(--border); resize: vertical; outline: none;
+    }
+    .lab-editor:focus { border-color: var(--primary); }
+    .lab-output { min-height: 170px; padding: 14px; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; border: 2px solid var(--border); }
+    .lab-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    /* الاختبار */
+    .quiz-counter { font-size: 0.9rem; color: var(--text-muted); font-weight: 700; }
+    .quiz-track { height: 9px; margin-bottom: 18px; }
+    .score-badge { background: var(--accent-soft); color: var(--accent); font-weight: 900; padding: 6px 14px; border-radius: 999px; }
+    .quiz-question { font-size: 1.18rem; font-weight: 800; margin-bottom: 14px; }
+    .quiz-code { font-size: 0.92rem; padding: 12px 16px; margin-bottom: 14px; overflow-x: auto; white-space: pre; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .quiz-opt {
+      font-family: "Fira Code", "Cairo", sans-serif; font-size: 1.02rem; font-weight: 700;
+      padding: 13px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer;
+    }
+    .quiz-opt.correct { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .quiz-type-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .type-input {
+      flex: 1; min-width: 190px; font-family: "Fira Code", monospace; font-size: 1rem;
+      padding: 12px 14px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface-alt); color: var(--text); outline: none;
+    }
+    .quiz-feedback { font-weight: 800; min-height: 28px; margin-bottom: 12px; }
+    .quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tip-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; gap: 10px; }
+    .tip-item span { font-size: 1.4rem; line-height: 1.2; }
+    .tip-item p { font-size: 0.94rem; }
+
+    .empty-state { text-align: center; color: var(--text-muted); padding: 24px; font-weight: 700; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.92rem; padding-top: 8px; }
+
+    @media (max-width: 540px) {
+      .hero { padding: 28px 16px; }
+      .btn-primary, .btn-secondary, .search-input { width: 100%; }
+    }
+  </style>
 </head>
 <body>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
   <div class="wrap">
-    <!-- شريط علوي -->
     <header class="topbar">
-      <div class="brand">🐍 <span>تعلم مع معلمك هلال</span></div>
-      <button id="themeToggle" class="theme-btn" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي / النهاري">🌙</button>
-    </header>
-
-    <!-- القسم الرئيسي -->
-    <section class="hero">
-      <span class="badge">✨ تطبيق تعليمي تفاعلي للأطفال • Python</span>
-      <h1>تعلم مع معلمك هلال</h1>
-      <p class="subtitle">
-        حمّل التطبيق وابدأ رحلة حفظ أساسيات <strong>Python</strong> بطريقة ممتعة، أو جرّب البطاقات التفاعلية والاختبار السريع بالأسفل.
-      </p>
-      <div class="hero-actions">
-        <a href="https://github.com/idarhilal0-hub/-/releases/tag/v1.0.0" class="btn-download" target="_blank" rel="noopener noreferrer">
-          ⬇️ تحميل التطبيق الآن (v1.0.0)
-        </a>
-        <a href="#quizSection" class="btn-secondary">🎯 جرّب الاختبار السريع</a>
-      </div>
-    </section>
-
-    <!-- شريط التقدم -->
-    <section class="progress-box" aria-label="تقدم الحفظ">
-      <div class="progress-info">
-        <span class="progress-title">🏆 تقدمك في حفظ الأوامر</span>
-        <span id="progressText" class="progress-count">0 / 8 محفوظة</span>
-      </div>
-      <div class="progress-track">
-        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
-      </div>
-      <p id="progressHint" class="progress-hint">اضغط على زر "تم الحفظ" داخل كل بطاقة لزيادة تقدمك!</p>
-    </section>
-
-    <!-- البطاقات التفاعلية -->
-    <section class="cards-section">
-      <div class="section-header">
-        <h2 class="section-title">🃏 بطاقات حفظ بايثون</h2>
-        <div class="filters" id="filterBtns">
-          <button class="filter-btn active" data-filter="all">الكل</button>
-          <button class="filter-btn" data-filter="io">إدخال/إخراج</button>
-          <button class="filter-btn" data-filter="logic">شروط</button>
-          <button class="filter-btn" data-filter="loop">تكرار</button>
+      <div class="brand">
+        <span class="brand-icon">🐍</span>
+        <div>
+          <strong>تعلم مع معلمك هلال</strong>
+          <small>بايثون للأطفال • منصة تفاعلية</small>
         </div>
       </div>
-      <p class="section-sub">اضغط على أي بطاقة لعرض المثال ونتيجة التشغيل المتوقعة.</p>
-      <div class="grid" id="cardsGrid"></div>
+      <div class="top-actions">
+        <div class="pill stars-pill" title="مجموع النجوم">⭐ <span id="starsCount">0</span></div>
+        <div class="pill streak-pill" title="سلسلة الإجابات الصحيحة المتتالية">🔥 <span id="streakCount">0</span></div>
+        <button id="soundToggle" class="icon-btn" type="button" aria-label="كتم أو تشغيل الصوت">🔊</button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي">🌙</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <span class="badge">🚀 مغامرة البرمجة للأطفال • Python</span>
+      <h1>احفظ أوامر بايثون وجرّبها بنفسك!</h1>
+      <p class="subtitle">
+        اقلب البطاقات ثلاثية الأبعاد، اسمع النطق، شغّل الكود في المختبر المصغّر، واجمع النجوم مع <strong>معلمك هلال</strong>.
+      </p>
+      <div class="hero-actions">
+        <a href="#cardsSection" class="btn-primary">🃏 البطاقات القلّابة</a>
+        <a href="#labSection" class="btn-secondary">🧪 مختبر بايثون</a>
+        <a href="#quizSection" class="btn-secondary">🎮 تحدي الذاكرة</a>
+      </div>
     </section>
 
-    <!-- الاختبار السريع -->
-    <section class="quiz-box" id="quizSection">
+    <section class="box" aria-label="تقدم الحفظ">
+      <div class="progress-info">
+        <div>
+          <span class="progress-title">🏆 تقدمك في حفظ الأوامر</span>
+          <span id="rankBadge" class="rank-badge">مستكشف مبتدئ</span>
+        </div>
+        <div class="progress-actions">
+          <span id="progressText" class="progress-count">0 / 8 محفوظة</span>
+          <button id="resetProgressBtn" class="reset-btn" type="button">↺ تصفير</button>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <p id="progressHint" class="progress-hint">اضغط على زر "تم الحفظ" داخل كل بطاقة لربح +10 نجوم!</p>
+    </section>
+
+    <section id="cardsSection" class="box">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">🃏 بطاقات الذاكرة القلّابة</h2>
+          <p class="section-sub">اضغط على البطاقة لقلبها ورؤية الكود الملوّن ونتيجة التشغيل.</p>
+        </div>
+        <div class="controls">
+          <input type="search" id="searchInput" class="search-input" placeholder="ابحث عن أمر..." aria-label="البحث عن أمر">
+          <div class="filters" id="filterBtns">
+            <button class="filter-btn active" type="button" data-filter="all">الكل</button>
+            <button class="filter-btn" type="button" data-filter="io">إدخال/إخراج</button>
+            <button class="filter-btn" type="button" data-filter="logic">شروط</button>
+            <button class="filter-btn" type="button" data-filter="loop">تكرار</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid" id="cardsGrid"></div>
+      <p id="emptyState" class="empty-state hidden">لا توجد أوامر مطابقة لبحثك.</p>
+    </section>
+
+    <section id="labSection" class="box">
+      <div class="lab-head">
+        <div>
+          <h2 class="section-title">🧪 مختبر بايثون المصغّر</h2>
+          <p class="section-sub">اكتب أو عدّل مثالاً بسيطاً وشاهد النتيجة فوراً (يدعم print وif/else وfor/range وwhile).</p>
+        </div>
+      </div>
+      <div class="lab-presets" id="labPresets"></div>
+      <div class="lab-grid">
+        <textarea id="labEditor" class="lab-editor" spellcheck="false" aria-label="محرر كود بايثون"></textarea>
+        <div id="labOutput" class="lab-output" aria-live="polite">▶ اضغط "تشغيل" لرؤية النتيجة...</div>
+      </div>
+      <div class="lab-actions">
+        <button id="runLabBtn" class="btn-primary" type="button">▶ تشغيل</button>
+        <button id="clearLabBtn" class="btn-secondary" type="button">مسح</button>
+      </div>
+    </section>
+
+    <section id="quizSection" class="box">
       <div class="quiz-head">
-        <h2 class="section-title">🎮 تحدي الذاكرة السريع</h2>
+        <div>
+          <h2 class="section-title">🎮 تحدي الذاكرة السريع</h2>
+          <span id="quizCounter" class="quiz-counter">السؤال 1 من 6</span>
+        </div>
         <span id="quizScoreBadge" class="score-badge">النقاط: 0</span>
+      </div>
+      <div class="progress-track quiz-track">
+        <div id="quizProgressFill" class="progress-fill" style="width: 0%;"></div>
       </div>
       <div id="quizBody">
         <p id="quizQuestion" class="quiz-question"></p>
+        <pre id="quizCode" class="quiz-code hidden"></pre>
         <div id="quizOptions" class="quiz-options"></div>
-        <div id="quizFeedback" class="quiz-feedback"></div>
+        <div id="quizTypeWrap" class="quiz-type-wrap hidden">
+          <input type="text" id="quizTypeInput" class="type-input" placeholder="اكتب الأمر بالإنجليزية الصغيرة..." autocomplete="off" dir="ltr">
+          <button id="checkTypeBtn" class="btn-primary" type="button">تحقق ✓</button>
+        </div>
+        <div id="quizFeedback" class="quiz-feedback" aria-live="polite"></div>
         <div class="quiz-actions">
-          <button id="nextQuestionBtn" class="btn-primary hidden">السؤال التالي ⬅️</button>
-          <button id="restartQuizBtn" class="btn-secondary hidden">🔄 إعادة التحدي</button>
+          <button id="nextQuestionBtn" class="btn-primary hidden" type="button">السؤال التالي ⬅️</button>
+          <button id="showResultBtn" class="btn-primary hidden" type="button">عرض النتيجة 🏆</button>
+          <button id="restartQuizBtn" class="btn-secondary hidden" type="button">🔄 إعادة التحدي</button>
         </div>
       </div>
     </section>
 
-    <!-- خطوات البدء -->
-    <section class="steps">
-      <h2 class="section-title">📌 خطوات سريعة للبدء</h2>
-      <ol>
-        <li>اضغط على زر <strong>تحميل التطبيق الآن</strong> وثبّت النسخة الجاهزة على جهازك.</li>
-        <li>راجع البطاقات يومياً قبل كل حصة لتثبيت الكلمات المفتاحية وأماكن الأقواس.</li>
-        <li>انتبه لكتابة الأوامر بحروف إنجليزية صغيرة وصحيحة (مثل <code>print</code> و<code>range</code>).</li>
-        <li>اختبر نفسك في <strong>تحدي الذاكرة السريع</strong> لتحصل على الدرجة الكاملة!</li>
-      </ol>
+    <section class="box">
+      <h2 class="section-title">📌 أسرار الحفظ السريع</h2>
+      <div class="tips-grid">
+        <div class="tip-item"><span>👂</span><p>اضغط على زر الصوت في كل بطاقة لتسمع النطق الصحيح للأمر.</p></div>
+        <div class="tip-item"><span>⌨️</span><p>أوامر بايثون الأساسية تُكتب دائماً بحروف إنجليزية <strong>صغيرة</strong>.</p></div>
+        <div class="tip-item"><span>🧪</span><p>جرّب تغيير الأرقام أو النصوص في المختبر لترى كيف يتغير الناتج.</p></div>
+        <div class="tip-item"><span>🏅</span><p>أكمل جميع البطاقات والتحدي لتحصل على لقب <strong>بطل بايثون</strong>!</p></div>
+      </div>
     </section>
 
-    <footer>
-      جميع الحقوق محفوظة © 2027 — <strong>تعلم مع معلمك هلال</strong>
-    </footer>
+    <footer>جميع الحقوق محفوظة © 2027 — <strong>تعلم مع معلمك هلال</strong></footer>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    const commands = [
+      { name: "print", role: "طباعة", category: "io", desc: "تطبع نصاً أو رقماً أو نتيجة على الشاشة.", example: 'print("مرحباً يا بطل!")', output: "مرحباً يا بطل!" },
+      { name: "input", role: "إدخال", category: "io", desc: "تأخذ معلومة يكتبها المستخدم من لوحة المفاتيح.", example: 'name = input("ما اسمك؟ ")\nprint("أهلاً", name)', output: "ما اسمك؟ أحمد\nأهلاً أحمد" },
+      { name: "if", role: "شرط", category: "logic", desc: "تتحقق من شرط معين؛ إذا كان صحيحاً تنفذ الكود بداخلها.", example: 'score = 10\nif score == 10:\n    print("ممتاز!")', output: "ممتاز!" },
+      { name: "else", role: "بديل الشرط", category: "logic", desc: "تنفذ أوامر بديلة إذا لم يتحقق شرط if.", example: 'age = 7\nif age >= 10:\n    print("كبير")\nelse:\n    print("صغير وذكي!")', output: "صغير وذكي!" },
+      { name: "and", role: "شرط مركب", category: "logic", desc: "تربط شرطين؛ يجب أن يتحقق كلاهما معاً.", example: 'age = 9\nhas_pc = True\nif age >= 8 and has_pc:\n    print("يمكنك البدء")', output: "يمكنك البدء" },
+      { name: "for", role: "تكرار محدد", category: "loop", desc: "تكرر تنفيذ الأوامر لعدد محدد من المرات.", example: 'for i in range(3):\n    print("بايثون")', output: "بايثون\nبايثون\nبايثون" },
+      { name: "range", role: "سلسلة أرقام", category: "loop", desc: "تُنشئ تسلسلاً من الأرقام (تُستخدم كثيراً مع for).", example: 'for num in range(1, 6):\n    print(num)', output: "1\n2\n3\n4\n5" },
+      { name: "while", role: "تكرار بشرط", category: "loop", desc: "تستمر في التكرار ما دام الشرط صحيحاً.", example: 'count = 1\nwhile count <= 3:\n    print("الخطوة", count)\n    count += 1', output: "الخطوة 1\nالخطوة 2\nالخطوة 3" }
+    ];
+
+    const labPresets = [
+      { label: "print", code: 'print("مرحباً يا هلال!")\nprint(5 + 3)' },
+      { label: "if / else", code: 'score = 10\nif score >= 8:\n    print("بطل!")\nelse:\n    print("حاول مرة أخرى")' },
+      { label: "for + range", code: 'for i in range(1, 5):\n    print("نجمة", i)' },
+      { label: "while", code: 'count = 1\nwhile count <= 3:\n    print("العد", count)\n    count += 1' }
+    ];
+
+    const baseQuizQuestions = [
+      { type: "mcq", q: "أي أمر نستخدمه لطباعة جملة على الشاشة؟", options: ["print", "input", "range", "if"], answer: "print" },
+      { type: "mcq", q: "أي أمر نستخدمه لإنشاء سلسلة من الأرقام من 1 إلى 5؟", options: ["while", "range", "else", "and"], answer: "range" },
+      { type: "mcq", q: "إذا أردنا أخذ اسم المستخدم من لوحة المفاتيح نستخدم:", options: ["print", "for", "input", "if"], answer: "input" },
+      { type: "mcq", q: "أي كلمة نستخدمها لربط شرطين معاً يجب أن يتحققا؟", options: ["and", "for", "range", "input"], answer: "and" },
+      { type: "type", q: "أكمل الفراغ بالكلمة المناسبة (بحروف إنجليزية صغيرة):", code: 'age = 7\nif age >= 10:\n    print("كبير")\n____:\n    print("صغير وذكي!")', answer: "else" },
+      { type: "type", q: "اكتب الأمر الذي يطبع الكلمة التالية على الشاشة:", code: '____("مرحباً يا بطل!")', answer: "print" }
+    ];
+
+    function shuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightPython(code) {
+      return escapeHtml(code).replace(
+        /("[^"]*"|\b(?:if|else|and|for|in|while|True|False)\b|\b(?:print|input|range)\b|\b\d+\b)/g,
+        (m) => {
+          if (m.startsWith('"')) return `<span class="tok-str">${m}</span>`;
+          if (/^(if|else|and|for|in|while|True|False)$/.test(m)) return `<span class="tok-kw">${m}</span>`;
+          if (/^(print|input|range)$/.test(m)) return `<span class="tok-fn">${m}</span>`;
+          return `<span class="tok-num">${m}</span>`;
+        }
+      );
+    }
+
+    let savedCommands = [];
+    let stars = 0;
+    let streak = 0;
+    let soundEnabled = true;
+
+    try {
+      savedCommands = JSON.parse(localStorage.getItem("hilal_python_saved") || "[]");
+      stars = Number(localStorage.getItem("hilal_python_stars") || "0");
+      streak = Number(localStorage.getItem("hilal_python_streak") || "0");
+      soundEnabled = localStorage.getItem("hilal_sound") !== "off";
+    } catch {}
+
+    let activeFilter = "all";
+    let searchQuery = "";
+    const flippedCards = new Set();
+
+    let audioCtx = null;
+    function playTone(type = "good") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const notes = type === "win" ? [523, 659, 784] : type === "good" ? [523, 659] : [240];
+        notes.forEach((f, idx) => osc.frequency.setValueAtTime(f, audioCtx.currentTime + idx * 0.08));
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.28);
+      } catch {}
+    }
+
+    function speakWord(word) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(word);
+      u.lang = "en-US";
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#22c55e", "#2563eb", "#fbbf24", "#ec4899", "#a855f7"];
+      const pieces = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 120,
+        r: 5 + Math.random() * 6,
+        dx: -2 + Math.random() * 4,
+        dy: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frame = 0;
+      (function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => { p.x += p.dx; p.y += p.dy; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.r, p.r); });
+        if (++frame < 95) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    function setStats(dStars, dStreak = null) {
+      stars = Math.max(0, stars + dStars);
+      if (dStreak !== null) streak = Math.max(0, dStreak);
+      localStorage.setItem("hilal_python_stars", String(stars));
+      localStorage.setItem("hilal_python_streak", String(streak));
+      document.getElementById("starsCount").textContent = String(stars);
+      document.getElementById("streakCount").textContent = String(streak);
+    }
+
+    const themeToggle = document.getElementById("themeToggle");
+    const soundToggle = document.getElementById("soundToggle");
+    if (localStorage.getItem("hilal_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeToggle.textContent = "☀️";
+    }
+    soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+
+    themeToggle.addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.toggleAttribute("data-theme", !dark);
+      if (dark) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("hilal_theme", dark ? "light" : "dark");
+      themeToggle.textContent = dark ? "🌙" : "☀️";
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("hilal_sound", soundEnabled ? "on" : "off");
+      soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch {}
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch { return false; }
+    }
+
+    function updateProgress() {
+      const count = savedCommands.length;
+      const total = commands.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById("starsCount").textContent = String(stars);
+      document.getElementById("streakCount").textContent = String(streak);
+      document.getElementById("progressText").textContent = `${count} / ${total} محفوظة`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressBar").setAttribute("aria-valuenow", String(pct));
+      const rank = document.getElementById("rankBadge");
+      const hint = document.getElementById("progressHint");
+      if (count === 0) { rank.textContent = "مستكشف مبتدئ"; hint.textContent = 'اضغط على زر "تم الحفظ" داخل كل بطاقة لربح +10 نجوم!'; }
+      else if (count < 4) { rank.textContent = "مبرمج صاعد"; hint.textContent = `أحسنت! بقي لك ${total - count} أوامر.`; }
+      else if (count < total) { rank.textContent = "نجم بايثون"; hint.textContent = `رائع! بقي لك ${total - count} أوامر فقط.`; }
+      else { rank.textContent = "بطل بايثون 👑"; hint.textContent = "🎉 مبروك يا بطل! أتممت حفظ جميع الأوامر."; }
+    }
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (!savedCommands.length && !stars && !streak) return;
+      if (confirm("هل تريد تصفير التقدم والنجوم وسلسلة الحماس؟")) {
+        savedCommands = []; stars = 0; streak = 0;
+        localStorage.setItem("hilal_python_saved", "[]");
+        localStorage.setItem("hilal_python_stars", "0");
+        localStorage.setItem("hilal_python_streak", "0");
+        updateProgress(); renderCards();
+      }
+    });
+
+    const grid = document.getElementById("cardsGrid");
+    const emptyState = document.getElementById("emptyState");
+
+    function renderCards() {
+      grid.innerHTML = "";
+      const q = searchQuery.trim().toLowerCase();
+      const list = commands.filter((c) =>
+        (activeFilter === "all" || c.category === activeFilter) &&
+        (!q || c.name.includes(q) || c.role.includes(q) || c.desc.includes(q))
+      );
+      emptyState.classList.toggle("hidden", list.length > 0);
+
+      list.forEach((item) => {
+        const isSaved = savedCommands.includes(item.name);
+        const isFlipped = flippedCards.has(item.name);
+        const card = document.createElement("div");
+        card.className = `flip-card ${isSaved ? "memorized" : ""} ${isFlipped ? "flipped" : ""}`;
+        card.innerHTML = `
+          <div class="flip-inner">
+            <div class="card-face">
+              <div>
+                <div class="cmd-head">
+                  <div class="cmd-name-wrap">
+                    <code class="cmd-name">${item.name}</code>
+                    <button class="speak-btn" type="button" title="نطق الأمر">🔊</button>
+                  </div>
+                  <span class="tag">${item.role}</span>
+                </div>
+                <p class="cmd-desc">${item.desc}</p>
+              </div>
+              <div class="card-footer">
+                <span class="flip-hint">اضغط لقلب البطاقة ↻</span>
+                <button class="mark-btn ${isSaved ? "done" : ""}" type="button">${isSaved ? "✓ محفوظ" : "تم الحفظ"}</button>
+              </div>
+            </div>
+            <div class="card-face card-back">
+              <div>
+                <div class="code-wrap">
+                  <pre class="cmd-example">${highlightPython(item.example)}</pre>
+                  <button class="copy-btn" type="button">نسخ</button>
+                </div>
+                <div class="cmd-output">▶ ${escapeHtml(item.output)}</div>
+              </div>
+              <div class="card-footer">
+                <span class="flip-hint">اضغط للعودة ↺</span>
+                <button class="mark-btn ${isSaved ? "done" : ""}" type="button">${isSaved ? "✓ محفوظ" : "تم الحفظ"}</button>
+              </div>
+            </div>
+          </div>`;
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          const now = card.classList.toggle("flipped");
+          now ? flippedCards.add(item.name) : flippedCards.delete(item.name);
+        });
+        card.querySelector(".speak-btn").addEventListener("click", (e) => { e.stopPropagation(); speakWord(item.name); });
+        card.querySelector(".copy-btn").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const btn = e.currentTarget;
+          btn.textContent = (await copyText(item.example)) ? "تم ✓" : "تعذر";
+          setTimeout(() => (btn.textContent = "نسخ"), 1400);
+        });
+        card.querySelectorAll(".mark-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const willSave = !savedCommands.includes(item.name);
+            if (willSave) {
+              savedCommands.push(item.name);
+              setStats(10);
+              playTone("good");
+              if (savedCommands.length === commands.length) { playTone("win"); launchConfetti(); }
+            } else {
+              savedCommands = savedCommands.filter((n) => n !== item.name);
+              setStats(-10);
+            }
+            localStorage.setItem("hilal_python_saved", JSON.stringify(savedCommands));
+            card.classList.toggle("memorized", willSave);
+            card.querySelectorAll(".mark-btn").forEach((b) => { b.classList.toggle("done", willSave); b.textContent = willSave ? "✓ محفوظ" : "تم الحفظ"; });
+            updateProgress();
+          });
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderCards(); });
+
+    /* مختبر بايثون الآمن */
+    const labEditor = document.getElementById("labEditor");
+    const labOutput = document.getElementById("labOutput");
+    const labPresetsEl = document.getElementById("labPresets");
+
+    labPresets.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "preset-btn"; b.textContent = p.label;
+      b.addEventListener("click", () => { labEditor.value = p.code; runMiniPython(); });
+      labPresetsEl.appendChild(b);
+      if (i === 0) labEditor.value = p.code;
+    });
+
+    function evalExpr(expr, env) {
+      const trimmed = expr.trim();
+      if (/^"(.*)"$/.test(trimmed)) return trimmed.slice(1, -1);
+      if (/^'(.*)'$/.test(trimmed)) return trimmed.slice(1, -1);
+      if (trimmed === "True") return true;
+      if (trimmed === "False") return false;
+      if (trimmed in env) return env[trimmed];
+      const safe = trimmed.replace(/\b([a-zA-Z_]\w*)\b/g, (k) => (k in env ? JSON.stringify(env[k]) : k));
+      if (!/^[0-9+\-*/().%<>=!&\s"']+$/.test(safe)) return trimmed;
+      const jsExpr = safe.replace(/\band\b/g, "&&").replace(/\bor\b/g, "||");
+      return Function(`"use strict"; return (${jsExpr});`)();
+    }
+
+    function runMiniPython() {
+      const lines = labEditor.value.split(/\r?\n/);
+      const env = {};
+      const out = [];
+      let steps = 0;
+
+      function execBlock(start, indent, maxIter = 1) {
+        let iter = 0;
+        while (iter < maxIter) {
+          iter++;
+          let i = start;
+          while (i < lines.length) {
+            const raw = lines[i];
+            if (!raw.trim()) { i++; continue; }
+            const curIndent = raw.match(/^\s*/)[0].length;
+            if (curIndent < indent) return i;
+            const line = raw.trim();
+
+            if (++steps > 400) { out.push("⚠ تم إيقاف التكرار لحماية المتصفح."); return lines.length; }
+
+            const forMatch = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(([^)]+)\):$/);
+            if (forMatch) {
+              const args = forMatch[2].split(",").map((a) => Number(evalExpr(a, env)));
+              const [s, e] = args.length === 1 ? [0, args[0]] : [args[0], args[1]];
+              const bodyStart = i + 1;
+              let endIdx = bodyStart;
+              for (let v = s; v < e; v++) { env[forMatch[1]] = v; endIdx = execBlock(bodyStart, curIndent + 4, 1); }
+              i = endIdx; continue;
+            }
+
+            const whileMatch = line.match(/^while\s+(.+):$/);
+            if (whileMatch) {
+              const bodyStart = i + 1;
+              let guard = 0, endIdx = bodyStart;
+              while (evalExpr(whileMatch[1], env) && guard++ < 30) endIdx = execBlock(bodyStart, curIndent + 4, 1);
+              i = endIdx; continue;
+            }
+
+            const ifMatch = line.match(/^if\s+(.+):$/);
+            if (ifMatch) {
+              const cond = Boolean(evalExpr(ifMatch[1], env));
+              const bodyStart = i + 1;
+              let idx = bodyStart;
+              while (idx < lines.length && (!lines[idx].trim() || lines[idx].match(/^\s*/)[0].length > curIndent)) idx++;
+              if (cond) execBlock(bodyStart, curIndent + 4, 1);
+              if (lines[idx] && lines[idx].trim() === "else:") {
+                const elseStart = idx + 1;
+                let eIdx = elseStart;
+                while (eIdx < lines.length && (!lines[eIdx].trim() || lines[eIdx].match(/^\s*/)[0].length > curIndent)) eIdx++;
+                if (!cond) execBlock(elseStart, curIndent + 4, 1);
+                i = eIdx;
+              } else i = idx;
+              continue;
+            }
+
+            const augMatch = line.match(/^([a-zA-Z_]\w*)\s*\+=\s*(.+)$/);
+            if (augMatch) { env[augMatch[1]] = Number(env[augMatch[1]] || 0) + Number(evalExpr(augMatch[2], env)); i++; continue; }
+
+            const assignMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+            if (assignMatch) { env[assignMatch[1]] = evalExpr(assignMatch[2], env); i++; continue; }
+
+            const printMatch = line.match(/^print\((.*)\)$/);
+            if (printMatch) {
+              const parts = printMatch[1].split(",").map((p) => evalExpr(p, env));
+              out.push(parts.join(" "));
+              i++; continue;
+            }
+
+            out.push(`ℹ لم يُدعم السطر: ${line}`);
+            i++;
+          }
+          return i;
+        }
+      }
+
+      try {
+        execBlock(0, 0, 1);
+        labOutput.textContent = out.length ? out.map((o) => `▶ ${o}`).join("\n") : "▶ انتهى التنفيذ بدون طباعة.";
+      } catch (err) {
+        labOutput.textContent = `⚠ خطأ في الكود: ${err.message}`;
+      }
+    }
+
+    document.getElementById("runLabBtn").addEventListener("click", runMiniPython);
+    document.getElementById("clearLabBtn").addEventListener("click", () => { labEditor.value = ""; labOutput.textContent = "▶ تم المسح."; });
+
+    /* الاختبار */
+    let quizQuestions = [], qIndex = 0, score = 0;
+    const quizQuestion = document.getElementById("quizQuestion");
+    const quizCode = document.getElementById("quizCode");
+    const quizOptions = document.getElementById("quizOptions");
+    const quizTypeWrap = document.getElementById("quizTypeWrap");
+    const quizTypeInput = document.getElementById("quizTypeInput");
+    const checkTypeBtn = document.getElementById("checkTypeBtn");
+    const quizFeedback = document.getElementById("quizFeedback");
+    const quizScoreBadge = document.getElementById("quizScoreBadge");
+    const quizCounter = document.getElementById("quizCounter");
+    const quizProgressFill = document.getElementById("quizProgressFill");
+    const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+    const showResultBtn = document.getElementById("showResultBtn");
+    const restartQuizBtn = document.getElementById("restartQuizBtn");
+
+    function startQuiz() {
+      quizQuestions = shuffle(baseQuizQuestions).map((q) => (q.type === "mcq" ? { ...q, options: shuffle(q.options) } : { ...q }));
+      qIndex = 0; score = 0; quizScoreBadge.textContent = "النقاط: 0"; loadQuestion();
+    }
+
+    function loadQuestion() {
+      const cur = quizQuestions[qIndex];
+      quizCounter.textContent = `السؤال ${qIndex + 1} من ${quizQuestions.length}`;
+      quizProgressFill.style.width = `${Math.round((qIndex / quizQuestions.length) * 100)}%`;
+      quizQuestion.textContent = `${qIndex + 1}. ${cur.q}`;
+      quizFeedback.textContent = "";
+      nextQuestionBtn.classList.add("hidden"); showResultBtn.classList.add("hidden"); restartQuizBtn.classList.add("hidden");
+      quizCode.classList.toggle("hidden", !cur.code);
+      if (cur.code) quizCode.innerHTML = highlightPython(cur.code);
+
+      if (cur.type === "mcq") {
+        quizTypeWrap.classList.add("hidden"); quizOptions.classList.remove("hidden"); quizOptions.innerHTML = "";
+        cur.options.forEach((opt) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "quiz-opt"; b.textContent = opt;
+          b.addEventListener("click", () => {
+            document.querySelectorAll(".quiz-opt").forEach((x) => (x.disabled = true));
+            const ok = opt === cur.answer;
+            b.classList.add(ok ? "correct" : "wrong");
+            if (!ok) document.querySelectorAll(".quiz-opt").forEach((x) => { if (x.textContent === cur.answer) x.classList.add("correct"); });
+            afterAnswer(ok, cur.answer);
+          });
+          quizOptions.appendChild(b);
+        });
+      } else {
+        quizOptions.classList.add("hidden"); quizTypeWrap.classList.remove("hidden");
+        quizTypeInput.value = ""; quizTypeInput.disabled = false; checkTypeBtn.disabled = false; quizTypeInput.focus();
+      }
+    }
+
+    function afterAnswer(ok, ans) {
+      if (ok) { score++; setStats(5, streak + 1); playTone("good"); quizFeedback.textContent = "🎉 إجابة رائعة! (+5 نجوم)"; quizFeedback.style.color = "var(--accent)"; }
+      else { setStats(0, 0); playTone("bad"); quizFeedback.textContent = `الإجابة الصحيحة هي: ${ans}`; quizFeedback.style.color = "var(--danger)"; }
+      quizScoreBadge.textContent = `النقاط: ${score}`;
+      if (qIndex < quizQuestions.length - 1) nextQuestionBtn.classList.remove("hidden");
+      else { quizProgressFill.style.width = "100%"; showResultBtn.classList.remove("hidden"); }
+    }
+
+    function finishType() {
+      const val = quizTypeInput.value.trim();
+      if (!val) return;
+      quizTypeInput.disabled = true; checkTypeBtn.disabled = true;
+      afterAnswer(val === quizQuestions[qIndex].answer, quizQuestions[qIndex].answer);
+    }
+
+    checkTypeBtn.addEventListener("click", finishType);
+    quizTypeInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !checkTypeBtn.disabled) finishType(); });
+    nextQuestionBtn.addEventListener("click", () => { qIndex++; loadQuestion(); });
+    showResultBtn.addEventListener("click", () => {
+      quizOptions.classList.add("hidden"); quizTypeWrap.classList.add("hidden"); quizCode.classList.add("hidden");
+      quizQuestion.textContent = `انتهى التحدي! نتيجتك: ${score} من ${quizQuestions.length} 🌟`;
+      quizFeedback.textContent = score === quizQuestions.length ? "🏆 علامة كاملة! أنت بطل بايثون." : "أحسنت! جرّب مرة أخرى لرفع نتيجتك.";
+      quizFeedback.style.color = "var(--text-muted)";
+      showResultBtn.classList.add("hidden"); restartQuizBtn.classList.remove("hidden");
+      if (score === quizQuestions.length) { playTone("win"); launchConfetti(); }
+    });
+    restartQuizBtn.addEventListener("click", startQuiz);
+
+    updateProgress(); renderCards(); runMiniPython(); startQuiz();
+  </script>
 </body>
 </html>
